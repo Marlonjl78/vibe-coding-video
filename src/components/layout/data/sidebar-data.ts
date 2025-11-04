@@ -1,53 +1,46 @@
 import {
-  IconBarrierBlock,
   IconBrowserCheck,
-  IconBug,
   IconChecklist,
-  IconError404,
+  IconClock,
+  IconFlame,
   IconHelp,
   IconLayoutDashboard,
-  IconLock,
   IconLockAccess,
-  IconMessages,
   IconNotification,
-  IconPackages,
   IconPalette,
-  IconServerOff,
   IconSettings,
   IconTool,
   IconUserCog,
-  IconUserOff,
-  IconUsers,
 } from '@tabler/icons-react'
-import { AudioWaveform, Command, GalleryVerticalEnd } from 'lucide-react'
+import { Zap, Target, Brain } from 'lucide-react'
 import { type SidebarData } from '../types'
 
 export const sidebarData: SidebarData = {
   user: {
-    name: 'satnaing',
-    email: 'satnaingdev@gmail.com',
+    name: 'ADHD User',
+    email: 'focus@adhdfocus.app',
     avatar: '/avatars/shadcn.jpg',
   },
   teams: [
     {
-      name: 'Shadcn Admin',
-      logo: Command,
-      plan: 'Vite + ShadcnUI',
+      name: 'ADHD Focus',
+      logo: Brain,
+      plan: 'Personal',
     },
     {
-      name: 'Acme Inc',
-      logo: GalleryVerticalEnd,
-      plan: 'Enterprise',
+      name: 'Work Projects',
+      logo: Target,
+      plan: 'Professional',
     },
     {
-      name: 'Acme Corp.',
-      logo: AudioWaveform,
-      plan: 'Startup',
+      name: 'Side Hustles',
+      logo: Zap,
+      plan: 'Creative',
     },
   ],
   navGroups: [
     {
-      title: 'General',
+      title: 'Focus',
       items: [
         {
           title: 'Dashboard',
@@ -60,20 +53,9 @@ export const sidebarData: SidebarData = {
           icon: IconChecklist,
         },
         {
-          title: 'Apps',
-          url: '/apps',
-          icon: IconPackages,
-        },
-        {
-          title: 'Chats',
-          url: '/chats',
-          badge: '3',
-          icon: IconMessages,
-        },
-        {
-          title: 'Users',
-          url: '/users',
-          icon: IconUsers,
+          title: 'Timers',
+          url: '/timers',
+          icon: IconClock,
         },
       ],
     },
@@ -140,7 +122,7 @@ export const sidebarData: SidebarData = {
       ],
     },
     {
-      title: 'Other',
+      title: 'Customize',
       items: [
         {
           title: 'Settings',
@@ -152,7 +134,7 @@ export const sidebarData: SidebarData = {
               icon: IconUserCog,
             },
             {
-              title: 'Account',
+              title: 'ADHD Preferences',
               url: '/settings/account',
               icon: IconTool,
             },
@@ -166,17 +148,7 @@ export const sidebarData: SidebarData = {
               url: '/settings/notifications',
               icon: IconNotification,
             },
-            {
-              title: 'Display',
-              url: '/settings/display',
-              icon: IconBrowserCheck,
-            },
           ],
-        },
-        {
-          title: 'Help Center',
-          url: '/help-center',
-          icon: IconHelp,
         },
       ],
     },

@@ -14,4 +14,134 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   isActive  Boolean  @default(true)
+
+  // ADHD-specific preferences
+  pomodoroDefaultDuration Int @default(25) // minutes
+  shortBreakDuration      Int @default(5)
+  longBreakDuration       Int @default(15)
+  preferredTaskSpiciness  Int @default(5) // 3-10 subtasks
+  enableAnimations        Boolean @default(true)
+  enableSoundEffects      Boolean @default(true)
+  dailyGoal              Int @default(3) // number of tasks
+
+  // Relations
+  tasks         Task[]
+  timers        Timer[]
+  streaks       Streak[]
+  timerSessions TimerSession[]
+}
+
+model Task {
+  id          String   @id @default(uuid())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  completedAt DateTime?
+
+  // Core fields
+  title       String
+  description String?
+  isCompleted Boolean @default(false)
+
+  // ADHD-specific fields
+  status           String @default("todo") // todo, in_progress, completed, blocked
+  priority         String @default("medium") // low, medium, high
+  energyLevel      String @default("medium") // low, medium, high (energy required)
+  estimatedMinutes Int?
+  isComplex        Boolean @default(false) // triggers AI breakdown
+  firstStep        String? // highlighted first step for complex tasks
+
+  // Hierarchy for task breakdown
+  parentTaskId String?
+  parentTask   Task?  @relation("TaskSubtasks", fields: [parentTaskId], references: [id], onDelete: Cascade)
+  subtasks     Task[] @relation("TaskSubtasks")
+
+  // Scheduling
+  dueDate      DateTime?
+  scheduledFor DateTime?
+
+  // Tags and categorization
+  tags String[] @default([])
+
+  // Relations
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  timers        Timer[]
+  timerSessions TimerSession[]
+
+  @@index([userId])
+  @@index([isCompleted])
+  @@index([dueDate])
+  @@index([parentTaskId])
+}
+
+model Timer {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Timer configuration
+  type              String // "pomodoro", "countdown", "focus", "break"
+  durationMinutes   Int
+  remainingSeconds  Int
+
+  // Timer state
+  isActive Boolean @default(false)
+  isPaused Boolean @default(false)
+  startedAt DateTime?
+  pausedAt  DateTime?
+
+  // Relations
+  taskId String?
+  task   Task?  @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isActive])
+}
+
+model TimerSession {
+  id          String   @id @default(uuid())
+  createdAt   DateTime @default(now())
+  completedAt DateTime @default(now())
+
+  // Session data
+  type            String // "pomodoro", "focus", "break"
+  durationMinutes Int
+  wasCompleted    Boolean @default(true)
+
+  // Relations
+  taskId String?
+  task   Task?  @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([completedAt])
+}
+
+model Streak {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Streak data
+  type               String // "daily_tasks", "habits"
+  currentStreak      Int @default(0)
+  longestStreak      Int @default(0)
+  lastCompletionDate DateTime?
+
+  // Freeze system (ADHD-friendly forgiveness)
+  freezesUsed      Int @default(0)
+  freezesAvailable Int @default(2)
+  lastFreezeDate   DateTime?
+
+  // Relations
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

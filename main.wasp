@@ -1,13 +1,14 @@
-app vibeCodeWasp {
+app adhdFocus {
   wasp: {
     version: "^0.16.3"
   },
-  title: "Vibe Coding with Wasp",
+  title: "ADHD Focus - Project Management for Neurodivergent Minds",
   head: [
     "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" />",
+    "<meta name=\"description\" content=\"Project management tool designed specifically for ADHD and executive dysfunction\" />",
     "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\" />",
     "<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin />",
-    "<link href=\"https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Manrope:wght@200..800&display=swap\" rel=\"stylesheet\" />"
+    "<link href=\"https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Manrope:wght@200..800&family=OpenDyslexic&display=swap\" rel=\"stylesheet\" />"
   ],
   auth: {
     userEntity: User,
@@ -40,42 +41,109 @@ page Login {
 }
 //#endregion
 
+//#region ADHD Focus Routes
+
+// Dashboard - Today's focus view
 route DashboardRoute { path: "/", to: Dashboard }
 page Dashboard {
+  authRequired: true,
   component: import Dashboard from "@src/features/dashboard/index"
 }
 
-route ChatsRoute { path: "/chats", to: Chats }
-page Chats {
-  component: import Chats from "@src/features/chats/index"
-}
-
+// Tasks - Ultra-fast task capture and management
 route TasksRoute { path: "/tasks", to: Tasks }
 page Tasks {
+  authRequired: true,
   component: import Tasks from "@src/features/tasks/index"
 }
 
-route AppsRoute { path: "/apps", to: Apps }
-page Apps {
-  component: import Apps from "@src/features/apps/index"
+// Timers - Pomodoro and visual countdown timers
+route TimersRoute { path: "/timers", to: Timers }
+page Timers {
+  authRequired: true,
+  component: import Timers from "@src/features/timers/index"
 }
 
-route UsersRoute { path: "/users", to: Users }
-page Users {
-  component: import Users from "@src/features/users/index"
-}
-
+// Settings - ADHD preferences and customization
 route SettingsRoute { path: "/settings/*", to: Settings }
 page Settings {
+  authRequired: true,
   component: import Settings from "@src/features/settings/index"
 }
 
-// TODO: add route
-// route HelpCenterRoute { path: "/help-center", to: HelpCenter }
-// page HelpCenter {
-//   component: import { HelpCenter } from "@src/features/help-center/index"
-// }
+//#endregion
 
+//#region Backend Operations
+
+// Task operations
+query getTasks {
+  fn: import { getTasks } from "@src/features/tasks/server/queries",
+  entities: [Task]
+}
+
+query getTask {
+  fn: import { getTask } from "@src/features/tasks/server/queries",
+  entities: [Task]
+}
+
+action createTask {
+  fn: import { createTask } from "@src/features/tasks/server/actions",
+  entities: [Task, Streak]
+}
+
+action updateTask {
+  fn: import { updateTask } from "@src/features/tasks/server/actions",
+  entities: [Task]
+}
+
+action deleteTask {
+  fn: import { deleteTask } from "@src/features/tasks/server/actions",
+  entities: [Task]
+}
+
+action completeTask {
+  fn: import { completeTask } from "@src/features/tasks/server/actions",
+  entities: [Task, Streak]
+}
+
+// Timer operations
+query getActiveTimer {
+  fn: import { getActiveTimer } from "@src/features/timers/server/queries",
+  entities: [Timer]
+}
+
+query getTimerSessions {
+  fn: import { getTimerSessions } from "@src/features/timers/server/queries",
+  entities: [TimerSession]
+}
+
+action startTimer {
+  fn: import { startTimer } from "@src/features/timers/server/actions",
+  entities: [Timer]
+}
+
+action pauseTimer {
+  fn: import { pauseTimer } from "@src/features/timers/server/actions",
+  entities: [Timer]
+}
+
+action stopTimer {
+  fn: import { stopTimer } from "@src/features/timers/server/actions",
+  entities: [Timer, TimerSession]
+}
+
+// Streak operations
+query getUserStreak {
+  fn: import { getUserStreak } from "@src/features/streaks/server/queries",
+  entities: [Streak]
+}
+
+action updateStreak {
+  fn: import { updateStreak } from "@src/features/streaks/server/actions",
+  entities: [Streak]
+}
+
+//#endregion
 
 //#region Error Routes
 route GeneralErrorRoute { path: "/500", to: GeneralError }
